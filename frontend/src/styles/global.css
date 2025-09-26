@@ -1,0 +1,69 @@
+:root {
+  --bg-primary: #ffffff; /* Light mode */
+  --text-primary: #000000;
+  --accent: #00bfa5; /* Teal vibrant */
+  --highlight: #ff7043; /* Orange vibrant */
+  --border: #e0e0e0;
+  --font-size-base: 16px;
+}
+
+body {
+  margin: 0;
+  font-family: "Arial", sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: var(--font-size-base);
+  transition: background 0.3s, color 0.3s;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  /* Phone */
+  :root {
+    --font-size-base: 14px;
+  }
+  .container {
+    padding: 10px;
+  }
+}
+
+@media (min-width: 769px) {
+  /* Laptop */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+}
+
+/* Minimalist box styles */
+.box {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+  background: var(--bg-primary);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  transition: box-shadow 0.3s;
+}
+
+.box:hover {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+}
+
+button {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+button:hover {
+  background: var(--highlight);
+}
+button:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 191, 165, 0.5);
+}

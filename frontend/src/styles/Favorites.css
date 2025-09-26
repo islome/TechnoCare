@@ -1,0 +1,137 @@
+/* ====== Favorites Page ====== */
+.favorites-page {
+  max-width: 1200px;
+  margin: 20px auto;
+  padding: 20px;
+  font-family: "Poppins", sans-serif;
+  background-color: transparent;
+}
+
+.favorites-page h1 {
+  font-size: 2.2rem;
+  margin-bottom: 30px;
+  color: #222;
+  font-weight: 700;
+  text-align: center;
+  background-color: transparent;
+
+}
+
+.favorites-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 25px;
+  background-color: transparent;
+}
+
+.favorite-card {
+  max-width: 400px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  padding: 0 0 20px 0;
+  text-align: center;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  margin: 0 auto;
+}
+
+.favorite-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+
+.favorite-card h3 {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 10px 0;
+  color: #333;
+}
+
+.favorite-card img {
+  width: 100%;
+  max-height: 170px;
+  border-radius: 12px 12px 0 0;
+  object-fit: cover;
+  margin: 0;
+  transition: transform 0.3s ease;
+}
+
+.favorite-card img:hover {
+  transform: scale(1.05);
+}
+
+/* ====== Price ====== */
+.favorite-card p {
+  font-size: 1rem;
+  font-weight: 500;
+  color: #444;
+  margin-bottom: 15px;
+}
+
+/* ====== buyruq ====== */
+.buyruq {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.buyruq a {
+  flex: 1;
+  text-decoration: none;
+  font-size: 0.95rem;
+  background: #007bff;
+  color: #fff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.buyruq a:hover {
+  background: #0056b3;
+}
+.trash {
+  text-align: right;
+  margin-right: 1.5rem;
+  color: red;
+  cursor: pointer;
+  background-color: transparent;
+  
+}
+.buyruq button {
+  flex: 1;
+  background: #ff4d4f;
+  border: none;
+  outline: none;
+  color: white;
+  font-size: 0.95rem;
+  padding: 10px 20px;
+  margin: 0 10px 0 0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.buyruq button:hover {
+  background: #d9363e;
+  transform: scale(1.05);
+}
+
+/* ====== Empty State ====== */
+.favorites-page p {
+  font-size: 1.1rem;
+  color: #666;
+  margin-top: 20px;
+}
+
+.empty-state p {
+  text-align: center;
+  margin-top: 50px;
+  color: #888;
+  background-color: transparent;
+  font-size: 1.2rem;
+}
