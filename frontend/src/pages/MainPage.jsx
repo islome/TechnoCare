@@ -104,7 +104,7 @@ const MainPage = () => {
       .to(
         logoRef.current,
         {
-          rotation: 2,
+          rotation: 1,
           duration: 2,
           repeat: -1,
           yoyo: true,
