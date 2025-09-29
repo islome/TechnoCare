@@ -171,32 +171,3 @@ exports.getFavoritesByUserId = async (req, res) => {
     res.status(500).json({ error: "Server error: " + err.message });
   }
 };
-// exports.createOrder = async (req, res) => {
-//   try {
-//     const { user_id, product_id, status, price } = req.body;
-
-//     // oddiy validatsiya
-//     if (!user_id || !product_id || !price) {
-//       return res.status(400).json({ error: "Missing required fields" });
-//     }
-
-//     const ordered_time = new Date(); // hozirgi vaqt
-
-//     const result = await pool.query(
-//       `
-//       INSERT INTO orders (user_id, product_id, ordered_time, status, price)
-//       VALUES ($1, $2, $3, $4, $5)
-//       RETURNING *
-//       `,
-//       [user_id, product_id, ordered_time, status || "pending", price]
-//     );
-
-//     res.status(201).json({
-//       message: "Order created successfully",
-//       order: result.rows[0],
-//     });
-//   } catch (err) {
-//     console.error("Error creating order:", err.message);
-//     res.status(500).json({ error: "Server error while creating order" });
-//   }
-// };

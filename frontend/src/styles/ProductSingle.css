@@ -23,7 +23,7 @@
 
 .product-single-page {
   max-width: 1000px;
-  margin: 0rem auto;
+  margin: 0 auto;
   padding: 2rem;
   color: var(--text-primary);
   background-color: transparent;

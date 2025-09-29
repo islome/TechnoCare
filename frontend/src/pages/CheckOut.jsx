@@ -12,7 +12,7 @@ export default function CheckOut() {
   const [totalPrice, setTotalPrice] = useState(0);
   const [paymentType, setPaymentType] = useState("cash");
   const [modalIsOpen, setModalIsOpen] = useState(false);
-  const [selectedGateway, setSelectedGateway] = useState("PayMe");
+  const [selectedGateway, setSelectedGateway] = useState("Click");
   const [cardNumber, setCardNumber] = useState("");
   const [expiry, setExpiry] = useState("");
   const [cvv, setCvv] = useState("");
@@ -114,7 +114,7 @@ export default function CheckOut() {
   return (
     <>
       <Link to="/admin" className="back-link">
-        &#8592; Back to Panel
+        &#8592; Back 
       </Link>
 
       <div className="checkout-page">

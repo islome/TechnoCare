@@ -261,6 +261,7 @@ const ProductsList = () => {
                 <tr
                   key={product.id}
                   className={deleteLoading === product.id ? "deleting" : ""}
+                  onClick={() => navigate(`/product/${product.id}`)}
                 >
                   <td>{product.id}</td>
                   <td>{product.name}</td>

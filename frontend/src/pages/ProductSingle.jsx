@@ -8,10 +8,13 @@ export default function ProductSingle() {
   const userId =
     localStorage.getItem("user_id") ||
     JSON.parse(localStorage.getItem("user"))?.id;
+  const userRole = JSON.parse(localStorage.getItem("user"))?.role; // Get user role
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(false);
   const [favLoading, setFavLoading] = useState(false);
+  const [isFavorite, setIsFavorite] = useState(false);
   const { id } = useParams();
+
   useEffect(() => {
     const fetchProduct = async () => {
       try {
@@ -28,25 +31,26 @@ export default function ProductSingle() {
         console.error("Error fetching product:", error);
       }
     };
+
     const checkFav = async () => {
       try {
         const token = localStorage.getItem("token");
-        if (!token) return; // user not logged in
+        if (!token) return; // User not logged in
         const res = await fetch(`http://localhost:4000/user/favorite/${id}`, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (!res.ok) {
-          // treat as not favorite
           setIsFavorite(false);
         } else {
           const data = await res.json();
           setIsFavorite(Boolean(data.isFavorite));
         }
       } catch (err) {
-        console.error("check favorite error:", err);
+        console.error("Check favorite error:", err);
         setIsFavorite(false);
       }
     };
+
     checkFav();
     fetchProduct();
   }, [id]);
@@ -62,7 +66,7 @@ export default function ProductSingle() {
       const res = await fetch("http://localhost:4000/user/cart", {
         method: "POST",
         headers: {
-          "Content-Type": "application/json", // 🔹 qo‘shilmagan edi
+          "Content-Type": "application/json",
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
         body: JSON.stringify({
@@ -86,8 +90,6 @@ export default function ProductSingle() {
     }
   };
 
-  const [isFavorite, setIsFavorite] = useState(false);
-
   const handleToggleFavorite = async () => {
     const token = localStorage.getItem("token");
     const userId = JSON.parse(localStorage.getItem("user"))?.id;
@@ -99,14 +101,13 @@ export default function ProductSingle() {
     setFavLoading(true);
     try {
       if (isFavorite) {
-        // remove
         const res = await fetch(`http://localhost:4000/user/favorite/${id}`, {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({ user_id: userId }), // 🔹 agar backend user_id kutsa
+          body: JSON.stringify({ user_id: userId }),
         });
         const data = await res.json();
         if (res.ok) {
@@ -116,7 +117,6 @@ export default function ProductSingle() {
           toast.error(data.error || "Could not remove from favorites");
         }
       } else {
-        // add
         const res = await fetch(`http://localhost:4000/user/favorite/${id}`, {
           method: "POST",
           headers: {
@@ -125,7 +125,7 @@ export default function ProductSingle() {
           },
           body: JSON.stringify({
             user_id: userId,
-            product_id: id, // 🔹 bu MUHIM
+            product_id: id,
           }),
         });
         const data = await res.json();
@@ -146,15 +146,41 @@ export default function ProductSingle() {
         }
       }
     } catch (err) {
-      console.error("toggle favorite error:", err);
+      console.error("Toggle favorite error:", err);
       toast.error("Server error");
     } finally {
       setFavLoading(false);
     }
   };
+
   const handleBack = () => {
     window.history.back(-1);
-  }
+  };
+
+  const renderActionButtons = () => {
+    if (userRole === "user") {
+      return (
+        <div className="actions">
+          <button onClick={handleAddToCart} disabled={loading}>
+            {loading ? <ClipLoader size={15} /> : "Add to Cart"}
+          </button>
+          <button
+            onClick={() => handleToggleFavorite(product.id)}
+            style={{ backgroundColor: "transparent", color: "black" }}
+          >
+            {favLoading ? (
+              <ClipLoader size={20} />
+            ) : isFavorite ? (
+              "💔 Remove favorite"
+            ) : (
+              "❤️ Add to favorite"
+            )}
+          </button>
+        </div>
+      );
+    }
+    return null; // No buttons for admin role
+  };
 
   return (
     <>
@@ -177,28 +203,16 @@ export default function ProductSingle() {
               <h2>Year: {product.year}</h2>
               <h2>Status: {product.status}</h2>
             </div>
-            <div className="actions">
-              <button onClick={handleAddToCart} disabled={loading}>
-                {loading ? <ClipLoader size={15} /> : "Add to Cart"}
-              </button>
-              <button
-                onClick={() => handleToggleFavorite(product.id)}
-                style={{ backgroundColor: "transparent", color: "black" }}
-              >
-                {favLoading ? (
-                  <ClipLoader size={20} />
-                ) : isFavorite ? (
-                  "💔 Remove favorite"
-                ) : (
-                  "❤️ Add to favorite"
-                )}
-              </button>
-            </div>
+            {renderActionButtons()}
           </div>
         ) : (
           <p style={{ textAlign: "center", justifyContent: "center" }}>
-            {" "}
-            <HashLoader color="#36d7b7" loading={true} size={80} style={{textAlign: 'center'}}/>
+            <HashLoader
+              color="#36d7b7"
+              loading={true}
+              size={80}
+              style={{ textAlign: "center" }}
+            />
           </p>
         )}
       </div>

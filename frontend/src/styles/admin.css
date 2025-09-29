@@ -1,6 +1,3 @@
-/* admin.css - TechnoCare Admin Panel Modern Design */
-
-/* CSS Custom Properties for Admin Theme System */
 :root[data-theme="light"] {
   --admin-primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   --admin-secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
@@ -443,7 +440,7 @@
 @keyframes fadeInRight {
   from {
     opacity: 0;
-    transform: translateX(30px)
+    transform: translateX(30px);
   }
   to {
     opacity: 1;
@@ -533,48 +530,91 @@
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 480px) {
+  /* Admin container adjustments */
+  .admin-container {
+    padding: 0;
+  }
+
+  /* Sidebar adjustments */
   .sidebar {
     padding: 1rem;
-    gap: 0.75rem;
+    gap: 1rem;
   }
 
   .sidebar h2 {
     font-size: 1.25rem;
   }
 
+  .sidebar h2::after {
+    width: 30px;
+  }
+
+  /* Navigation adjustments */
   .sidebar nav ul {
-    gap: 0.25rem;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .sidebar nav li {
+    flex: 1 1 100%;
   }
 
   .sidebar nav a {
-    padding: 0.625rem 0.875rem;
-    font-size: 0.8rem;
+    font-size: 0.85rem;
+    padding: 0.6rem 1rem;
   }
 
+  .sidebar nav a::before {
+    left: 0.6rem;
+    width: 5px;
+    height: 5px;
+  }
+
+  .sidebar nav a:hover,
+  .sidebar nav a:focus {
+    padding-left: 1.25rem;
+    transform: translateX(2px);
+  }
+
+  .sidebar nav a::after {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Button adjustments */
   .theme-toggle,
   .logout-button {
-    padding: 0.625rem 0.875rem;
+    padding: 0.6rem;
     font-size: 0.7rem;
-  }
-
-  .admin-content {
-    padding: 1rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .sidebar h2 {
-    display: none;
-  }
-
-  .sidebar nav a {
-    padding: 0.5rem 0.75rem;
   }
 
   .theme-toggle::after,
   .logout-button::after {
-    display: none;
+    font-size: 0.8rem;
+  }
+
+  .admin-badge {
+    font-size: 0.65rem;
+    padding: 0.15rem 0.3rem;
+    margin-left: 0.5rem;
+  }
+
+  /* Content area adjustments */
+  .admin-content {
+    padding: 1rem;
+  }
+
+  .admin-content::before {
+    background-size: 12px 12px;
+    opacity: 0.2;
+  }
+  .sidebar-actions {
+    display: flex;
+    flex-direction: row;
+  }
+  .admin-content::-webkit-scrollbar {
+    width: 4px;
   }
 }
 
@@ -628,7 +668,7 @@
 /* Enhanced Mobile Sidebar (Collapsible) */
 @media (max-width: 1024px) {
   .admin-container.sidebar-collapsed .sidebar {
-    transform: translateY(-100%);
+    /* transform: translateY(-100%); */
     position: fixed;
     top: 0;
     left: 0;

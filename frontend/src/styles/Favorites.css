@@ -1,137 +1,350 @@
-/* ====== Favorites Page ====== */
+/* Root variables for consistent theming */
+:root {
+  --primary-color: #2563eb;
+  --secondary-color: #7c3aed;
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --bg-light: #f8fafc;
+  --bg-card: #ffffff;
+  --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+  --danger-color: #dc2626;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Favorites page container */
 .favorites-page {
   max-width: 1200px;
-  margin: 20px auto;
-  padding: 20px;
-  font-family: "Poppins", sans-serif;
-  background-color: transparent;
-}
-
-.favorites-page h1 {
-  font-size: 2.2rem;
-  margin-bottom: 30px;
-  color: #222;
-  font-weight: 700;
-  text-align: center;
-  background-color: transparent;
-
-}
-
-.favorites-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
-  gap: 25px;
-  background-color: transparent;
-}
-
-.favorite-card {
-  max-width: 400px;
-  background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
-  padding: 0 0 20px 0;
-  text-align: center;
-  transition: all 0.3s ease;
+  margin: 0 auto;
+  padding: 0 2rem;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 90vh;
   position: relative;
   overflow: hidden;
-  margin: 0 auto;
+}
+
+.favorites-page::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: radial-gradient(
+    circle at 30% 20%,
+    rgba(37, 99, 235, 0.1) 0%,
+    transparent 50%
+  );
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Back link styling */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--primary-color);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1rem;
+  padding: 0.75rem 1.25rem;
+  border-radius: 10px;
+  background: rgba(37, 99, 235, 0.05);
+  transition: var(--transition);
+  margin-bottom: 2rem;
+}
+
+.back-link:hover {
+  background: rgba(37, 99, 235, 0.15);
+  transform: translateX(-4px);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Title styling */
+.favorites-page h1 {
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  text-align: center;
+  background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin: 0 0 2rem;
+  position: relative;
+}
+
+.favorites-page h1::after {
+  content: "";
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 3px;
+  background: var(--secondary-color);
+  border-radius: 2px;
+  animation: expandWidth 0.8s ease-out forwards;
+}
+
+@keyframes expandWidth {
+  from {
+    width: 0;
+  }
+  to {
+    width: 80px;
+  }
+}
+
+/* Delete all favorites button */
+.trash {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--danger-color);
+  cursor: pointer;
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  transition: var(--transition);
+  margin: 0 auto 2rem;
+}
+
+.trash:hover {
+  background: rgba(220, 38, 38, 0.1);
+  transform: translateY(-2px);
+}
+
+/* Empty state styling */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  box-shadow: var(--shadow-md);
+  animation: fadeIn 0.6s ease-out;
+}
+
+.empty-state p {
+  font-size: 1.25rem;
+  color: var(--text-secondary);
+  margin-top: 1rem;
+  text-align: center;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Favorites grid styling */
+.favorites-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 2rem;
+  padding: 1rem 0;
+}
+
+/* Favorite card styling */
+.favorite-card {
+  background: var(--bg-card);
+  border-radius: 12px;
+  box-shadow: var(--shadow-md);
+  overflow: hidden;
+  transition: var(--transition);
+  display: flex;
+  flex-direction: column;
+  position: relative;
 }
 
 .favorite-card:hover {
-  transform: translateY(-6px);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-}
-
-.favorite-card h3 {
-  font-size: 1.2rem;
-  font-weight: 600;
-  margin: 10px 0;
-  color: #333;
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
 }
 
 .favorite-card img {
   width: 100%;
-  max-height: 170px;
-  border-radius: 12px 12px 0 0;
+  height: 200px;
   object-fit: cover;
-  margin: 0;
-  transition: transform 0.3s ease;
+  border-bottom: 2px solid rgba(37, 99, 235, 0.1);
 }
 
-.favorite-card img:hover {
-  transform: scale(1.05);
+.favorite-card h3 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 1rem;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* ====== Price ====== */
-.favorite-card p {
-  font-size: 1rem;
-  font-weight: 500;
-  color: #444;
-  margin-bottom: 15px;
-}
-
-/* ====== buyruq ====== */
+/* Buyruq (actions) styling */
 .buyruq {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 12px;
+  padding: 1rem;
+  gap: 1rem;
 }
 
 .buyruq a {
   flex: 1;
+  text-align: center;
+  padding: 0.75rem;
+  background: var(--primary-color);
+  color: white;
   text-decoration: none;
-  font-size: 0.95rem;
-  background: #007bff;
-  color: #fff;
-  padding: 8px 12px;
   border-radius: 8px;
-  font-weight: 500;
-  transition: all 0.3s ease;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: var(--transition);
 }
 
 .buyruq a:hover {
-  background: #0056b3;
+  background: var(--secondary-color);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
 }
-.trash {
-  text-align: right;
-  margin-right: 1.5rem;
-  color: red;
-  cursor: pointer;
-  background-color: transparent;
-  
-}
+
 .buyruq button {
   flex: 1;
-  background: #ff4d4f;
-  border: none;
-  outline: none;
-  color: white;
-  font-size: 0.95rem;
-  padding: 10px 20px;
-  margin: 0 10px 0 0;
+  padding: 0.75rem;
+  background: transparent;
+  border: 2px solid var(--danger-color);
+  color: var(--danger-color);
   border-radius: 8px;
+  font-weight: 600;
+  font-size: 0.9rem;
   cursor: pointer;
-  font-weight: 500;
-  transition: all 0.3s ease;
+  transition: var(--transition);
 }
 
 .buyruq button:hover {
-  background: #d9363e;
-  transform: scale(1.05);
+  background: var(--danger-color);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
 }
 
-/* ====== Empty State ====== */
-.favorites-page p {
-  font-size: 1.1rem;
-  color: #666;
-  margin-top: 20px;
+.buyruq button:disabled {
+  border-color: #94a3b8;
+  color: #94a3b8;
+  cursor: not-allowed;
 }
 
-.empty-state p {
-  text-align: center;
-  margin-top: 50px;
-  color: #888;
-  background-color: transparent;
-  font-size: 1.2rem;
+/* Responsive design for tablets */
+@media (max-width: 768px) {
+  .favorites-page {
+    padding: 0 1.5rem;
+    margin: 2rem auto;
+  }
+
+  .favorites-page h1 {
+    font-size: 2rem;
+  }
+
+  .favorites-page h1::after {
+    width: 60px;
+  }
+
+  .trash {
+    font-size: 1.1rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .favorites-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .favorite-card img {
+    height: 180px;
+  }
+
+  .favorite-card h3 {
+    font-size: 1.3rem;
+    margin: 0.75rem;
+  }
+
+  .buyruq {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .buyruq a,
+  .buyruq button {
+    padding: 0.6rem;
+    font-size: 0.85rem;
+  }
+
+  .empty-state {
+    min-height: 300px;
+  }
+
+  .empty-state p {
+    font-size: 1.1rem;
+  }
+}
+
+/* Responsive design for phones */
+@media (max-width: 480px) {
+  .favorites-page {
+    padding: 0 1rem;
+    margin: 1.5rem auto;
+  }
+
+  .favorites-page h1 {
+    font-size: 1.75rem;
+  }
+
+  .favorites-page h1::after {
+    width: 50px;
+  }
+
+  .trash {
+    font-size: 1rem;
+    padding: 0.4rem 0.6rem;
+  }
+
+  .favorites-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .favorite-card img {
+    height: 150px;
+  }
+
+  .favorite-card h3 {
+    font-size: 1.2rem;
+    margin: 0.5rem;
+  }
+
+  .buyruq a,
+  .buyruq button {
+    padding: 0.5rem;
+    font-size: 0.8rem;
+  }
+
+  .back-link {
+    font-size: 0.9rem;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .empty-state {
+    min-height: 250px;
+  }
+
+  .empty-state p {
+    font-size: 1rem;
+  }
 }
