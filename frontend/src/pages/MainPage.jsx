@@ -73,7 +73,6 @@ const MainPage = () => {
   useEffect(() => {
     const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
 
-    // Initial fade-in and scale-up with slight bounce
     tl.fromTo(
       logoRef.current,
       { opacity: 0, scale: 0.3, y: -150, rotationX: 45 },
@@ -86,7 +85,6 @@ const MainPage = () => {
         ease: "elastic.out(1, 0.5)",
       }
     )
-      // Subtle pulse effect for glow
       .to(
         logoRef.current,
         {
@@ -133,6 +131,18 @@ const MainPage = () => {
               Hello, {user.firstname}
             </span>
           )}
+          <button
+            onClick={() => navigate("/my-orders")}
+            style={{
+              backgroundColor: "transparent",
+              border: "none",
+              cursor: "pointer",
+              color: "black",
+              fontWeight: "700",
+            }}
+          >
+            Orders
+          </button>
           <button
             onClick={handleFavorite}
             style={{

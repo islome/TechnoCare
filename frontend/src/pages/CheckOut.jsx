@@ -3,7 +3,8 @@ import Modal from "react-modal";
 import { ToastContainer, toast } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import "../styles/Checkout.css";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { BsX } from "react-icons/bs";
 
 Modal.setAppElement("#root");
 
@@ -16,9 +17,8 @@ export default function CheckOut() {
   const [cardNumber, setCardNumber] = useState("");
   const [expiry, setExpiry] = useState("");
   const [cvv, setCvv] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
-
-  // Assume user_id and token are stored in localStorage
+  const [isLoading, setIsLoading] = useState(false);
+  const navigator = useNavigate();
   const userId = localStorage.getItem("user_id") || "default_user_id";
   const token = localStorage.getItem("token");
 
@@ -64,46 +64,50 @@ export default function CheckOut() {
     }
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (orders.length === 0) {
-      toast.warn("Your orders is empty!");
-      return;
-    }
-    try {
-      const orderData = {
-        user_id: userId,
-        items: orders,
-        total: totalPrice,
-        payment_type:
-          paymentType === "cash" ? "cash" : `debit_${selectedGateway}`,
-        status: paymentType === "cash" ? "paid" : "pending",
-        ...(paymentType === "debit" && {
-          card_info: { cardNumber, expiry, cvv },
-        }),
-      };
+  const deleteOrder = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this order?")) return;
 
-      const res = await fetch("http://localhost:4000/user/order", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(orderData),
+    try {
+      const res = await fetch(`http://localhost:4000/user/order/${id}`, {
+        method: "DELETE",
+        headers: { Authorization: "Bearer " + localStorage.getItem("token") },
       });
 
+      const data = await res.json();
+
       if (res.ok) {
-        toast.success("Order successfully created ✅");
-        setOrders([]);
-        setTotalPrice(0);
-        setModalIsOpen(false);
+        setOrders(orders.filter((order) => order.order_id !== id));
+        toast.success("Order deleted successfully");
       } else {
-        const data = await res.json();
-        toast.error(`Error: ${data.error || "Failed to place order"}`);
+        toast.error(data.error || "Failed to delete order");
       }
-    } catch (error) {
-      console.error("Error placing order:", error);
-      toast.error("Server error during checkout");
+    } catch (err) {
+      console.error(err);
+      alert("Something went wrong");
+    }
+  };
+
+  const confirmAllOrders = async () => {
+    try {
+      const res = await fetch(
+        `http://localhost:4000/user/orders/processing/all`,
+        {
+          method: "PUT",
+          headers: { Authorization: "Bearer " + localStorage.getItem("token") },
+        }
+      );
+
+      const data = await res.json();
+
+      if (res.ok) {
+        setOrders(data.ordersData || []);
+        toast.success("All orders confirmed successfully");
+      } else {
+        toast.error(data.error || "Failed to update orders");
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Something went wrong");
     }
   };
   const totalPric = orders.reduce(
@@ -114,7 +118,7 @@ export default function CheckOut() {
   return (
     <>
       <Link to="/admin" className="back-link">
-        &#8592; Back 
+        &#8592; Back
       </Link>
 
       <div className="checkout-page">
@@ -124,12 +128,17 @@ export default function CheckOut() {
         ) : orders.length > 0 ? (
           <>
             <div className="orders-items">
-              <h2 className="section-title">Your Orders</h2>
               <ul className="orders-list">
                 {orders.map((item) => (
                   <li key={item.order_id} className="orders-item">
                     <div className="item-details">
-                      <p className="item-name">{item.product_name}</p>
+                      <p
+                        className="item-name"
+                        onClick={() => navigator(`/product/${item.product_id}`)}
+                        title="Click to view product details"
+                      >
+                        {item.product_name}
+                      </p>
                       <p className="item-quantity">Quantity: {item.quantity}</p>
                       <p className="item-price">${item.price}</p>
                     </div>
@@ -140,6 +149,17 @@ export default function CheckOut() {
                         className="item-image"
                       />
                     )}
+                    <BsX
+                      size={25}
+                      style={{
+                        cursor: "pointer",
+                        color: "red",
+                        backgroundColor: "transparent",
+                        marginLeft: "10px",
+                      }}
+                      onClick={() => deleteOrder(item.order_id)}
+                      title="Click to delete this order"
+                    />
                   </li>
                 ))}
               </ul>
@@ -149,7 +169,7 @@ export default function CheckOut() {
               </div>
             </div>
 
-            <form onSubmit={handleSubmit} className="payment-form">
+            <form className="payment-form">
               <h2 className="section-title">Payment Details</h2>
               <div className="form-grid">
                 <div className="form-group">
@@ -176,13 +196,17 @@ export default function CheckOut() {
                   </div>
                 </div>
               </div>
-              <button type="submit" className="submit-btn">
-                Place Order
+              <button
+                type="button"
+                onClick={confirmAllOrders}
+                className="submit-btn"
+              >
+                {isLoading ? "Processing..." : "Confirm All Orders"}
               </button>
             </form>
           </>
         ) : (
-          <p className="empty-orders">Your don't have any Orders yet.</p>
+          <p className="empty-orders">You don't have any Orders yet.</p>
         )}
 
         <Modal
@@ -274,7 +298,7 @@ export default function CheckOut() {
             </div>
             <button
               type="button"
-              onClick={handleSubmit}
+              onClick={confirmAllOrders}
               className="modal-submit-btn"
             >
               Confirm Payment

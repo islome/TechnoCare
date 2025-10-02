@@ -1,4 +1,3 @@
-const { error } = require("console");
 const pool = require("../../config/db");
 
 exports.getAllUsers = async (req, res) => {
@@ -59,5 +58,41 @@ exports.deleteUserById = async (req, res) => {
     res
       .status(500)
       .json({ success: false, error: "Server error while deleting user" });
+  }
+};
+exports.getAllOrdersByUserId = async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    const result = await pool.query(
+      `
+        SELECT 
+          o.id,
+          o.user_id,
+          o.product_id,
+          o.quantity,
+          o.status,
+          o.price,
+          o.ordered_time,
+          p.name AS product_name,
+          COALESCE(
+            (SELECT i.image_url 
+             FROM images i 
+             WHERE i.product_id = p.id 
+             LIMIT 1),
+            'no-image.png'
+          ) AS image
+        FROM orders o
+        JOIN products p ON o.product_id = p.id
+        WHERE o.user_id = $1
+        AND o.status = 'processing'
+      `,
+      [userId]
+    );
+
+    res.json(result.rows);
+  } catch (err) {
+    console.error("Error fetching orders:", err.message);
+    res.status(500).json({ error: err.message });
   }
 };

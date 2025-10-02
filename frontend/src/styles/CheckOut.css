@@ -1,6 +1,6 @@
 .checkout-page {
   max-width: 1000px;
-  margin: 2rem auto;
+  margin: 0 auto;
   padding: 2rem;
   background: linear-gradient(135deg, #f9fafb 0%, #e5e7eb 100%);
   border-radius: 16px;
@@ -76,6 +76,10 @@
   font-weight: 600;
   color: #1f2937;
   margin: 0;
+  cursor: pointer;
+}
+.item-name:hover {
+  text-decoration: underline;
 }
 
 .item-quantity,

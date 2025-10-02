@@ -21,6 +21,7 @@ import ChatWithUser from "./pages/user/Notifications";
 import UserProfile from "./pages/user/Profile";
 import bg from "./assets/text.png";
 import Intro from "./components/Activision";
+import MyOrders from "./pages/user/MyOrders";
 
 function App() {
   return (
@@ -42,6 +43,12 @@ function App() {
             path="/"
             element={
               <ProtectedRoute element={<MainPage />} allowedRoles={["user"]} />
+            }
+          />
+          <Route
+            path="/my-orders"
+            element={
+              <ProtectedRoute element={<MyOrders />} allowedRoles={["user"]} />
             }
           />
           <Route path="/cart/:userId" element={<Cart />} />

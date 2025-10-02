@@ -85,14 +85,6 @@ export default function Cart() {
     0
   );
 
-  // const handleCheckout = () => {
-  //   if (cartItems.length === 0) {
-  //     toast.info("Your cart is empty.");
-
-  //     return;
-  //   }
-  //   navigate(`/orders/${userId}`);
-  // };
   const handleCreateOrderAll = async () => {
     if (!token) {
       toast.error("Iltimos, avval tizimga kiring!");
@@ -124,9 +116,9 @@ export default function Cart() {
           },
           body: JSON.stringify({
             product_id: productId,
-            price: totalPrice, // backendda total narx sifatida qabul qilinsin
-            status: "paid", // sen istaganding status paid bo'lsin
-            quantity: qty, // optional
+            price: totalPrice,
+            status: "pending", 
+            quantity: qty, 
           }),
         });
 

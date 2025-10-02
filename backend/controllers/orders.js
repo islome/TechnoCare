@@ -33,7 +33,7 @@ exports.createOrder = async (req, res) => {
       `INSERT INTO orders (user_id, product_id, ordered_time, status, price, quantity)
        VALUES ($1, $2, NOW(), $3, $4, $5)
        RETURNING *`,
-      [req.user.id, product_id, "paid", total_price, quantity]
+      [req.user.id, product_id, "pending", total_price, quantity]
     );
 
     res.json(result.rows[0]);
@@ -45,14 +45,26 @@ exports.createOrder = async (req, res) => {
 
 exports.approveOrder = async (req, res) => {
   const { id } = req.params;
-  const { status } = req.body; // e.g., 'paid'
+
   try {
-    const result = await pool.query(
-      "UPDATE orders SET status = $1 WHERE id = $2 RETURNING *",
-      [status, id]
+    // Admin buyurtmani ko'radi
+    const orderRes = await pool.query(
+      `SELECT * FROM orders WHERE id = $1 AND status = 'processing'`,
+      [id]
     );
-    res.json(result.rows[0]);
+
+    if (orderRes.rows.length === 0) {
+      return res.status(404).json({ error: "Processing order not found" });
+    }
+
+    const result = await pool.query(
+      `UPDATE orders SET status = 'paid' WHERE id = $1 RETURNING *`,
+      [id]
+    );
+
+    res.json({ message: "Order approved successfully", order: result.rows[0] });
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: err.message });
   }
 };
@@ -72,6 +84,32 @@ exports.getOrdersByUserId = async (req, res) => {
     res.json(result.rows);
   } catch (err) {
     console.error("Error fetching orders:", err.message);
+    res.status(500).json({ error: err.message });
+  }
+};
+
+exports.deleteOrder = async (req, res) => {
+  const { order_id } = req.params;
+
+  try {
+    // Faqat o'zining buyurtmasini o'chira olishi uchun
+    const orderRes = await pool.query(
+      `SELECT * FROM orders WHERE id = $1 AND user_id = $2`,
+      [order_id, req.user.id]
+    );
+
+    if (orderRes.rows.length === 0) {
+      return res.status(404).json({ error: "Order not found or not yours" });
+    }
+
+    await pool.query(`DELETE FROM orders WHERE id = $1 AND user_id = $2`, [
+      order_id,
+      req.user.id,
+    ]);
+
+    res.json({ message: "Order deleted successfully" });
+  } catch (err) {
+    console.error(err);
     res.status(500).json({ error: err.message });
   }
 };

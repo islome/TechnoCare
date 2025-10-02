@@ -30,7 +30,6 @@ const storage = multer.diskStorage({
     cb(null, uniqueName);
   },
 });
-
 const upload = multer({
   storage,
   fileFilter: (req, file, cb) => {

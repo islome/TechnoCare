@@ -47,6 +47,7 @@ exports.getOrdersByUserId = async (req, res) => {
         FROM orders o
         JOIN products p ON o.product_id = p.id
         WHERE o.user_id = $1
+        AND o.status = 'pending'
       `,
       [userId]
     );
@@ -169,5 +170,76 @@ exports.getFavoritesByUserId = async (req, res) => {
   } catch (err) {
     console.error("getFavoritesByUserId error:", err);
     res.status(500).json({ error: "Server error: " + err.message });
+  }
+};
+exports.updateAllOrdersToProcessing = async (req, res) => {
+  try {
+    const pendingOrders = await pool.query(
+      `SELECT * FROM orders WHERE user_id = $1 AND status = 'pending'`,
+      [req.user.id]
+    );
+
+    if (pendingOrders.rows.length === 0) {
+      return res.status(404).json({ error: "Jarayondagi buyurtmalar yo`q" });
+    }
+
+    // Ularni processingga o'tkazish
+    const updated = await pool.query(
+      `UPDATE orders 
+       SET status = 'processing'
+       WHERE user_id = $1 AND status = 'pending'
+       RETURNING *`,
+      [req.user.id]
+    );
+
+    res.json({
+      message: "All pending orders moved to processing",
+      orders: updated.rows,
+    });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: err.message });
+  }
+};
+exports.getPaidOrdersByUserId = async (req, res) => {
+  try {
+    // frontdan kelayotgan param nomi: userId
+    const userId = req.user?.id;
+
+    if (!userId) {
+      return res
+        .status(401)
+        .json({ error: "Unauthorized: No user ID in token" });
+    }
+
+    const result = await pool.query(
+      `
+      SELECT
+        o.id,                -- front tarafda order.id deb ishlatasiz
+        o.user_id,
+        o.product_id,
+        o.quantity,
+        o.status,
+        o.price,
+        o.ordered_time,
+        p.name AS product_name,
+        COALESCE(
+          (SELECT i.image_url FROM images i WHERE i.product_id = p.id LIMIT 1),
+          'no-image.png'
+        ) AS image
+      FROM orders o
+      LEFT JOIN products p ON p.id = o.product_id
+      WHERE o.user_id = $1
+        AND o.status = 'paid'
+      ORDER BY o.ordered_time DESC
+      `,
+      [userId]
+    );
+
+    // Frontending `setOrders(data.orders || [])` ishlatganligi uchun shu formatda yuboramiz
+    res.json({ orders: result.rows });
+  } catch (err) {
+    console.error("Error in getPaidOrdersByUserId:", err);
+    res.status(500).json({ error: err.message });
   }
 };

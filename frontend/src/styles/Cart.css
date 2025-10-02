@@ -47,7 +47,7 @@
   background-color: transparent;
 }
 .empty-state {
-  padding: 36px;
+  padding: 40px 20px;
   text-align: center;
   color: var(--muted);
   font-size: 15px;

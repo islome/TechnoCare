@@ -39,7 +39,7 @@ export default function UserOrders() {
 
         // Fetch orders
         const ordersRes = await fetch(
-          `http://localhost:4000/user/orders/${userId}`,
+          `http://localhost:4000/admin/orders/user/${userId}`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -67,6 +67,41 @@ export default function UserOrders() {
     fetchData();
   }, [userId, token]);
 
+  const approveOrder = async (id) => {
+    try {
+      const res = await fetch(`http://localhost:4000/admin/approve/${id}`, {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+      });
+
+      const data = await res.json();
+      console.log("approve response:", data);
+
+      if (res.ok) {
+        toast.success("Order approved successfully");
+
+        setOrders((prev) =>
+          prev.map((order) => {
+            const orderKeyMatches = String(order.id) === String(id);
+
+            if (!orderKeyMatches) return order;
+
+            const newStatus =
+              (data.order && data.order.status) || data.status || "paid";
+            return { ...order, status: newStatus };
+          })
+        );
+      } else {
+        toast.error(data.error || "Failed to approve order");
+      }
+    } catch (err) {
+      console.error("Approve error:", err);
+      toast.error("Something went wrong while approving");
+    }
+  };
   return (
     <>
       <Link to="/admin/users" className="back-link">
@@ -96,7 +131,7 @@ export default function UserOrders() {
             {orders.map((order) => (
               <div
                 className="order-card"
-                key={order.order_id}
+                key={order.id}
                 onClick={() => navigate(`/product/${order.product_id}`)}
               >
                 <div className="order-image-container">
@@ -130,8 +165,19 @@ export default function UserOrders() {
                     })}
                   </p>
                   <p className="order-id">
-                    <span>Order ID:</span> {order.order_id}
+                    <span>Order ID:</span> {order.id}
                   </p>
+                  {order.status === "processing" && (
+                    <button
+                      className="approve-button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        approveOrder(order.id);
+                      }}
+                    >
+                      Approve
+                    </button>
+                  )}
                 </div>
               </div>
             ))}
